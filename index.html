@@ -1189,7 +1189,6 @@ function micSupported(){ return !!(window.SpeechRecognition||window.webkitSpeech
 function stopMic(){ try{ if(mic.rec) mic.rec.abort(); }catch(_){} mic.on=false; mic.rec=null; var b=$('#btnMic'); if(b) b.textContent='🎤 Bicara'; }
 function resetVoiceUI(){
   stopMic(); $('#voiceBox').hidden=true; $('#voiceText').value=''; $('#voiceHint').textContent=MIC_TIP;
-  $('#btnMic').style.display = micSupported() ? '' : 'none';
   scan.multi=[]; $('#multiBox').hidden=true; $('#formBody').style.display='';
 }
 function runVoice(){
@@ -1211,7 +1210,7 @@ function runVoice(){
 }
 function toggleMic(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!micSupported()){ $('#voiceHint').textContent=MIC_TIP; $('#voiceText').focus(); return; }
+  if(!micSupported()){ $('#voiceHint').textContent='Browser ini (mis. Brave) tidak mengizinkan mikrofon langsung dari aplikasi. Keyboard HP sudah saya munculkan: ketuk ikon 🎤 di keyboard, lalu bicara, lalu tekan Proses.'; $('#voiceText').focus(); return; }
   if(mic.on){ try{ mic.rec.stop(); }catch(_){} return; }
   var rec=new SR(), box=$('#voiceText'), base=box.value && !/\s$/.test(box.value) ? box.value+' ' : box.value;
   rec.lang='id-ID'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
