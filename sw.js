@@ -1,6 +1,6 @@
 /* Naikkan angka versi setiap kali mengubah file aplikasi */
-const CACHE = 'pintar-v4';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './ocr/tesseract.min.js', './ocr/worker.min.js'];
+const CACHE = 'pintar-v6';
+const FILES = ['./', './index.html', './monitor.html', './monitor.css', './monitor-config.js', './monitor-core.js', './monitor-dashboard.js', './monitor-artisan.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './ocr/tesseract.min.js', './ocr/worker.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 });
 /* Ambil dari internet dulu supaya update langsung masuk; kalau offline pakai cache */
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }

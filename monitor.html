@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#166534">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./monitor.css">
+<title>PINTAR — Pemantauan Pengrajin</title>
+</head>
+<body>
+<header><div class="header-inner"><a class="brand" href="./index.html">PINTAR<span> / Pemantauan</span></a><a class="back" href="./index.html">← Aplikasi pengrajin</a></div></header>
+<main>
+  <section class="intro"><div><p class="eyebrow">Dashboard tim</p><h1>Pemantauan pengrajin</h1><p class="muted">Lihat kepatuhan pencatatan, penjualan, biaya, dan sisa kas.</p></div><button id="logout" class="secondary" hidden>Keluar akun</button></section>
+  <section class="panel access" id="access">
+    <div><h2>Masuk tim</h2><p class="muted">Gunakan akun pemantau yang telah didaftarkan di proyek PINTAR.</p>
+      <form id="loginForm">
+        <label for="email">Email</label><input type="email" id="email" autocomplete="username" required placeholder="Email tim">
+        <label for="password">Kata sandi</label><input type="password" id="password" autocomplete="current-password" required placeholder="Kata sandi">
+        <button class="primary" id="login" type="submit">Masuk dashboard</button>
+      </form>
+    </div>
+    <div class="setup"><h2>Koneksi database</h2><p class="muted">Gunakan Project URL dan publishable/anon key dari tim.</p>
+      <label for="url">Project URL</label><input id="url" type="url" placeholder="https://....supabase.co">
+      <label for="key">Publishable / anon key</label><input id="key" autocomplete="off" placeholder="sb_publishable_…">
+      <button class="secondary" id="saveConfig">Simpan konfigurasi</button>
+    </div>
+  </section>
+  <p id="message" class="notice" role="status" aria-live="polite">Belum terhubung. Impor rekap JSON untuk pemantauan manual.</p>
+  <div class="toolbar panel">
+    <div><h2 id="modeTitle">Rekap manual</h2><p class="muted" id="modeDesc">File yang diimpor hanya ditampilkan selama halaman ini terbuka.</p></div>
+    <div class="actions">
+      <button id="refresh" class="secondary" hidden>Segarkan data</button>
+      <button id="import" class="secondary">Impor rekap JSON</button><input id="files" type="file" accept=".json,application/json" multiple hidden>
+      <button id="clear" class="secondary">Bersihkan impor</button>
+      <button id="export" class="primary" disabled>Ekspor CSV</button>
+    </div>
+  </div>
+  <section class="filters panel" aria-label="Filter rekap">
+    <div><label for="period">Periode</label><select id="period"><option value="7">7 hari terakhir</option><option value="14">14 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="custom">Pilih tanggal</option></select></div>
+    <div><label for="from">Dari</label><input id="from" type="date" required></div>
+    <div><label for="to">Sampai</label><input id="to" type="date" required></div>
+    <div><label for="search">Cari nama / ID</label><input id="search" type="search" placeholder="Cari pengrajin"></div>
+    <div><label for="syncStatus">Status sinkronisasi</label><select id="syncStatus"><option value="">Semua status</option><option value="current">Terkirim hari ini</option><option value="pending">Belum terkirim hari ini</option><option value="never">Belum pernah terkirim</option></select></div>
+  </section>
+  <section class="stats" aria-label="Ringkasan periode">
+    <article class="panel"><small>Pengrajin</small><strong id="total">0</strong><span id="totalHint">Pada hasil filter</span></article>
+    <article class="panel"><small>Kepatuhan terpantau</small><strong id="rate">—</strong><span id="complianceHint">Belum ada data</span></article>
+    <article class="panel"><small>Penjualan</small><strong class="green" id="sales">Rp 0</strong><span>Total yang diterima</span></article>
+    <article class="panel"><small>Biaya</small><strong class="red" id="cost">Rp 0</strong><span>Total yang diterima</span></article>
+    <article class="panel"><small>Sisa kas</small><strong id="net">Rp 0</strong><span>Penjualan − biaya</span></article>
+  </section>
+  <section class="panel">
+    <div class="section-heading"><div><h2>Rekap per pengrajin</h2><p class="muted">Pilih nama untuk melihat rincian harian.</p></div><span id="resultCount" class="muted"></span></div>
+    <div class="table-wrap"><table><thead><tr><th>Pengrajin</th><th>Hari tercatat</th><th>Penjualan</th><th>Biaya</th><th>Sisa</th><th>Sinkronisasi terakhir</th><th>Status</th></tr></thead><tbody id="body"></tbody></table></div>
+    <p id="empty" class="empty">Belum ada rekap. Masuk ke database atau impor berkas dari pengrajin.</p>
+  </section>
+  <section class="panel" id="detail" hidden>
+    <div class="section-heading"><div><h2 id="detailName"></h2><p id="detailNote" class="muted"></p></div><button id="closeDetail" class="secondary">Tutup</button></div>
+    <div id="daily" class="daily"></div>
+    <div class="legend"><span><i class="tx"></i>Ada transaksi</span><span><i class="none"></i>Tidak ada transaksi</span><span><i class="emptyDay"></i>Kosong saat rekap diterima</span><span><i class="unknown"></i>Belum ada data</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Status</th><th>Penjualan</th><th>Biaya</th><th>Kedelai (kg)</th></tr></thead><tbody id="detailBody"></tbody></table></div>
+  </section>
+  <footer>Hari yang belum tersinkron tidak dianggap sebagai hari terlewat. Rekap menunjukkan ringkasan terakhir yang diterima, bukan data real-time ketika HP pengrajin offline.</footer>
+</main>
+<script src="./monitor-config.js"></script><script src="./monitor-core.js"></script><script src="./monitor-dashboard.js"></script>
+</body></html>

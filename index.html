@@ -6,7 +6,7 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="PINTAR">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#16a34a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,7 +56,7 @@ input,textarea,select{outline:none}
 .big small{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:0}
 .bar{height:10px;border-radius:8px;background:var(--border);overflow:hidden;margin:10px 0}
 .bar-fill{height:100%;border-radius:8px;background:var(--primary);transition:width .4s}
-.strip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:12px}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px 4px;margin-top:12px}
 .sd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:700}
 .sd i{width:100%;aspect-ratio:1;border-radius:7px;background:var(--border);display:block}
 .sd i.on{background:var(--primary)}
@@ -99,10 +99,10 @@ input,textarea,select{outline:none}
 .input:focus{border-color:var(--primary);background:var(--card)}
 textarea.input{min-height:110px;resize:vertical;font-size:13px;font-family:ui-monospace,Menlo,monospace}
 input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance:none;display:block;min-height:52px}
-.amount{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:12px 16px;border:1.5px solid transparent}
+.amount{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:0 16px;min-height:58px;border:1.5px solid transparent;cursor:text}
 .amount:focus-within{border-color:var(--primary);background:var(--card)}
-.amount span{font-weight:800;color:var(--muted)}
-.amount input{flex:1;background:none;border:none;font-size:24px;font-weight:850;width:100%}
+.amount span{font-weight:800;color:var(--muted);flex:none}
+.amount input{display:block;flex:1 1 0;min-width:0;width:100%;min-height:56px;padding:10px 0;background:transparent;border:none;font-size:24px;font-weight:850;appearance:none;-webkit-appearance:none;pointer-events:auto;touch-action:manipulation}
 .quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .qa{padding:9px 13px;border-radius:11px;background:var(--bg);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted)}
 .type-toggle{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
@@ -130,7 +130,7 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
 
 .modal{position:fixed;inset:0;z-index:100;display:none}.modal.open{display:block}
 .modal-backdrop{position:absolute;inset:0;background:rgba(10,20,15,.55)}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:93vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:93vh;max-height:93dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:1}
 .sheet-handle{width:42px;height:5px;border-radius:4px;background:var(--border);margin:0 auto 14px}
 .sheet h3{font-size:18px;font-weight:800;margin-bottom:14px}
 .sheet-actions{display:flex;gap:10px;margin-top:22px}
@@ -179,6 +179,16 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
   .sheet{left:50%;right:auto;bottom:auto;top:50%;width:440px;border-radius:24px;transform:translate(-50%,-50%)}
   .sheet-handle{display:none}
 }
+
+.monitor-link{display:block;text-align:center;text-decoration:none}
+.monitor-form{display:grid;gap:8px;margin-top:12px}
+.monitor-form input{min-width:0}
+.monitor-consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5}
+.monitor-consent input{width:18px;height:18px;flex:none;margin-top:2px}
+.monitor-status{padding:10px 12px;background:var(--bg);border-radius:12px;margin-top:10px;overflow-wrap:anywhere}
+.monitor-config{margin-top:14px}
+.monitor-config summary{font-weight:700;cursor:pointer;color:var(--primary)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -195,12 +205,13 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
     <!-- BERANDA -->
     <section class="view active" id="view-home">
       <div id="homeBanner"></div>
+      <div class="card"><div class="row"><div><div class="card-title" style="margin-bottom:4px">Pemantauan tim</div><p id="monitorHomeStatus" class="muted">Pemantauan belum terhubung. Data tetap di HP.</p></div><button class="link-btn" data-goto="settings">Atur</button></div></div>
 
       <div class="card">
         <div class="row">
-          <div class="card-title" style="margin:0">Kepatuhan mencatat · 14 hari terakhir</div>
+          <div class="card-title" style="margin:0">Kepatuhan mencatat · 30 hari terakhir</div>
         </div>
-        <div class="big" style="margin-top:10px"><span id="cDays">0</span><small> dari 14 hari</small></div>
+        <div class="big" style="margin-top:10px"><span id="cDays">0</span><small> dari 30 hari</small></div>
         <div class="bar"><div class="bar-fill" id="cBar" style="width:0"></div></div>
         <div class="muted" id="cStreak"></div>
         <div class="strip" id="strip"></div>
@@ -276,6 +287,27 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
         <p class="muted" style="margin-top:8px">File pengingat akan terbuka di aplikasi kalender dan berbunyi setiap hari pada jam tersebut.</p>
       </div>
 
+      <div class="card" id="monitorCard">
+        <div class="card-title">Pemantauan pengrajin</div>
+        <p class="muted">Bagikan hanya total harian penjualan, biaya, berat kedelai, dan status mencatat kepada tim. Catatan rinci dan foto tidak dikirim. Pencatatan tetap dapat digunakan tanpa menyambung.</p>
+        <p class="monitor-status muted" id="monitorStatus" aria-live="polite">Pemantauan belum terhubung. Data tetap di HP.</p>
+        <details class="monitor-config"><summary>Pengaturan proyek tim</summary>
+          <label class="field-label" for="monitorUrl">Project URL Supabase</label><input id="monitorUrl" class="input" type="url" placeholder="https://....supabase.co">
+          <label class="field-label" for="monitorKey">Publishable / anon key</label><input id="monitorKey" class="input" autocomplete="off" placeholder="sb_publishable_…">
+          <button type="button" class="btn ghost" id="monitorConfigSave" style="margin-top:8px">Simpan konfigurasi</button>
+          <p class="muted">Gunakan pengaturan dari tim, bukan kunci rahasia.</p>
+        </details>
+        <form class="monitor-form" id="monitorLoginForm">
+          <label class="field-label" for="monitorEmail">Email akun pengrajin</label><input id="monitorEmail" class="input" type="email" autocomplete="username" required placeholder="Email">
+          <label class="field-label" for="monitorPassword">Kata sandi</label><input id="monitorPassword" class="input" type="password" autocomplete="current-password" required placeholder="Kata sandi">
+          <label class="monitor-consent"><input type="checkbox" id="monitorConsent" required><span>Saya setuju ringkasan harian sejak tanggal pemantauan yang ditetapkan tim dikirim otomatis saat aplikasi terbuka. Saya dapat menghentikan sinkronisasi.</span></label>
+          <button type="submit" id="monitorLogin" class="btn primary">Hubungkan ke tim</button>
+        </form>
+        <div id="monitorConnected" hidden style="margin-top:12px"><p class="muted" id="monitorAccount"></p><div class="two" style="margin-top:8px"><button class="btn primary" id="monitorSync">Kirim ulang</button><button class="btn ghost" id="monitorLogout">Putuskan</button></div><p class="muted" style="margin-top:8px">Masuk kembali setelah aplikasi ditutup. Sinkronisasi menggunakan satu HP utama per akun.</p></div>
+        <button class="btn ghost" id="monitorExport" style="margin-top:12px">Unduh rekap untuk tim (JSON)</button>
+        <a href="./monitor.html" class="btn ghost monitor-link" style="margin-top:8px">Buka dashboard tim</a>
+      </div>
+
       <div class="card">
         <div class="card-title">Data</div>
         <div class="set-row"><div><h4>Ekspor transaksi (CSV)</h4><p>Bisa dibuka di Excel</p></div><button class="btn-sm" id="btnCsvTx">CSV</button></div>
@@ -287,7 +319,7 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
 
       <div class="card">
         <div class="card-title">Tentang</div>
-        <p class="muted"><b style="color:var(--text)">PINTAR v1.1</b><br>Semua catatan tersimpan di HP ini dan tidak dikirim ke mana pun. Foto struk dan catatan suara juga diproses langsung di HP ini, tidak diunggah. Lakukan cadangan secara berkala.</p>
+        <p class="muted"><b style="color:var(--text)">PINTAR v1.3</b><br>Catatan lengkap tetap tersimpan di HP. Ringkasan harian dikirim hanya jika kamu menghubungkan akun pemantauan dan memberi persetujuan. Foto struk tidak dikirim ke dashboard. Lakukan cadangan secara berkala.</p>
       </div>
     </section>
   </main>
@@ -352,9 +384,9 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
       <input type="number" class="input" id="fKg" inputmode="decimal" placeholder="0" min="0" step="any">
     </div>
 
-    <label class="field-label">Jumlah uang</label>
-    <div class="amount"><span>Rp</span><input type="number" id="fAmount" inputmode="numeric" placeholder="0" min="0" step="any"></div>
-    <div class="quick">
+    <label class="field-label" for="fAmount">Jumlah uang</label>
+    <label class="amount" for="fAmount"><span aria-hidden="true">Rp</span><input type="text" id="fAmount" inputmode="numeric" placeholder="50000" autocomplete="off" spellcheck="false" aria-label="Jumlah uang dalam rupiah"></label>
+    <div class="quick" id="amountQuick">
       <button class="qa" data-amt="10000">10rb</button><button class="qa" data-amt="50000">50rb</button>
       <button class="qa" data-amt="100000">100rb</button><button class="qa" data-amt="500000">500rb</button>
       <button class="qa" data-amt="1000000">1jt</button>
@@ -383,6 +415,7 @@ var store = (function(){
   }catch(e){ var m={}; return { ok:false, get:function(k){return m[k]||null;}, set:function(k,v){m[k]=v;} }; }
 })();
 var KEY = 'kas_pengrajin_v1';
+var COMPLIANCE_DAYS = 30;
 
 /* ============ KONFIGURASI ============ */
 var CATS = {
@@ -444,7 +477,7 @@ function load(){
     if(d.theme) state.theme = d.theme;
   }catch(e){}
 }
-function save(){ store.set(KEY, JSON.stringify(state)); }
+function save(){ store.set(KEY, JSON.stringify(state)); if(window.pintarScheduleSync) window.pintarScheduleSync(); }
 
 /* ============ KEPATUHAN ============ */
 function txOn(iso){ return state.tx.filter(function(t){ return t.date===iso; }); }
@@ -490,11 +523,11 @@ function buildTip(wi, sum){
   if(n===0) return '—';
   if(h===n && n>=5) return 'Hebat, semua hari tercatat. Pertahankan jam mencatat yang sama dan ajak satu rekan di kelompok untuk ikut mencatat.';
   if(h <= Math.floor(n/3)) return 'Pilih satu kebiasaan tetap, misalnya "'+(state.profile.cue||'setelah menutup produksi')+'", lalu catat pada jam '+state.profile.hour+'. Targetkan 4 hari dulu minggu depan.';
-  /* hari yang paling sering terlewat dalam 14 hari */
-  var miss = {}, win = windowDays(wi.last, 14);
+  /* hari yang paling sering terlewat dalam periode kepatuhan */
+  var miss = {}, win = windowDays(wi.last, COMPLIANCE_DAYS);
   win.forEach(function(iso){ if(!isRecorded(iso)){ var w=parseDate(iso).getDay(); miss[w]=(miss[w]||0)+1; } });
   var worst=-1, wc=0; for(var k in miss) if(miss[k]>wc){ wc=miss[k]; worst=+k; }
-  if(worst>=0 && wc>=2) return 'Hari '+DL[worst]+' paling sering terlewat ('+wc+' kali dalam 14 hari). Pasang pengingat khusus hari itu atau catat sebelum tidur.';
+  if(worst>=0 && wc>=2) return 'Hari '+DL[worst]+' paling sering terlewat ('+wc+' kali dalam '+COMPLIANCE_DAYS+' hari). Pasang pengingat khusus hari itu atau catat sebelum tidur.';
   if(sum.inc>0 && sum.kgTx===0) return 'Catat pembelian kedelai beserta beratnya (kg) supaya bisa dihitung biaya kedelai per kg.';
   if(sum.exp>sum.inc && sum.inc>0){
     var top=null,tv=0; for(var c in sum.byCat) if(sum.byCat[c]>tv){tv=sum.byCat[c];top=c;}
@@ -517,14 +550,14 @@ function renderHome(){
   var p = state.profile, t0 = today(), iso = toISO(t0);
   $('#hello').innerHTML = p.name ? 'Selamat datang,<b>'+esc(p.name)+'</b>' : 'Selamat datang<b>PINTAR</b>';
 
-  var win = windowDays(t0,14), h = countRecorded(win);
+  var win = windowDays(t0,COMPLIANCE_DAYS), h = countRecorded(win);
   $('#cDays').textContent = h;
-  $('#cBar').style.width = (h/14*100)+'%';
+  $('#cBar').style.width = (h/COMPLIANCE_DAYS*100)+'%';
   var s = streak();
   $('#cStreak').textContent = s>0 ? '🔥 '+s+' hari berturut-turut' : 'Ayo mulai lagi hari ini. Satu catatan sudah cukup.';
   $('#strip').innerHTML = win.map(function(d){
     var st = dayStatus(d), dd = parseDate(d);
-    return '<div class="sd"><i class="'+(st==='tx'?'on':st==='none'?'off':'')+(d===iso?' today':'')+'"></i>'+DAYS[dd.getDay()].charAt(0)+'</div>';
+    return '<div class="sd" title="'+DL[dd.getDay()]+' '+fmtShort(dd)+'" aria-label="'+DL[dd.getDay()]+' '+fmtShort(dd)+': '+(st==='tx'?'Ada catatan':st==='none'?'Tidak ada transaksi':'Kosong')+'"><i class="'+(st==='tx'?'on':st==='none'?'off':'')+(d===iso?' today':'')+'"></i>'+dd.getDate()+'</div>';
   }).join('');
 
   var today_tx = txOn(iso), sum = sumRange([iso]);
@@ -603,7 +636,7 @@ function openModal(tx){
   if(tx){
     form = { id:tx.id, type:tx.type, category:tx.category };
     $('#modalTitle').textContent = 'Ubah catatan';
-    $('#fAmount').value = tx.amount; $('#fDate').value = tx.date; $('#fNote').value = tx.note||''; $('#fKg').value = tx.kg||'';
+    $('#fAmount').value = formatAmountInput(tx.amount); $('#fDate').value = tx.date; $('#fNote').value = tx.note||''; $('#fKg').value = tx.kg||'';
     $('#btnDelete').style.display = 'block';
   } else {
     form = { id:null, type:'expense', category:'kedelai' };
@@ -614,9 +647,9 @@ function openModal(tx){
   setFormType(form.type, true);
   resetScanUI();
   $('#modal').classList.add('open'); document.body.style.overflow='hidden';
-  setTimeout(function(){ $('#fAmount').focus(); }, 250);
+  $('.sheet').scrollTop = 0;
 }
-function closeModal(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; scan.token++; scan.busy=false; setBusyButtons(false); stopMic(); }
+function closeModal(){ if($('#modal').contains(document.activeElement)) document.activeElement.blur(); $('#modal').classList.remove('open'); document.body.style.overflow=''; scan.token++; scan.busy=false; setBusyButtons(false); stopMic(); }
 function setFormType(type, keep){
   form.type = type;
   $$('.type-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.type===type); });
@@ -631,10 +664,16 @@ function renderCatGrid(){
   var c = getCat(form.type, form.category);
   $('#kgWrap').style.display = (form.type==='expense' && c.kg) ? 'block' : 'none';
 }
+function formatAmountInput(value){ return String(value).replace('.', ','); }
+function parseAmount(value){
+  var raw = value.trim();
+  if(!/^(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]+)?$/.test(raw)) return NaN;
+  return Number(raw.replace(/\./g,'').replace(',','.'));
+}
 function saveTransaction(){
-  var amount = parseFloat($('#fAmount').value), date = $('#fDate').value, note = $('#fNote').value.trim();
+  var amount = parseAmount($('#fAmount').value), date = $('#fDate').value, note = $('#fNote').value.trim();
   var kg = parseFloat($('#fKg').value);
-  if(!amount || amount<=0){ toast('Isi jumlah uang dulu'); $('#fAmount').focus(); return; }
+  if(!Number.isFinite(amount) || amount<=0){ toast('Masukkan jumlah uang yang valid, contoh 50000'); $('#fAmount').focus(); return; }
   if(!date){ toast('Pilih tanggal'); return; }
   if(date > toISO(today())){ toast('Tanggal tidak boleh di masa depan'); return; }
   var useKg = form.type==='expense' && getCat('expense',form.category).kg && kg>0;
@@ -911,7 +950,7 @@ function renderScanResult(r){
 function applyReceipt(r){
   form.type='expense'; form.category=r.category;
   setFormType('expense',true);
-  if(r.total!==null) $('#fAmount').value=r.total;
+  if(r.total!==null) $('#fAmount').value=formatAmountInput(r.total);
   if(r.date && r.date<=toISO(today())) $('#fDate').value=r.date;
   if(r.note) $('#fNote').value=r.note;
   $('#fKg').value = r.kg || '';
@@ -1151,7 +1190,7 @@ function showFormBody(on){ $('#formBody').style.display = on ? '' : 'none'; $('#
 function applyEntry(e){
   showFormBody(true);
   form.type=e.type; form.category=e.category; setFormType(e.type,true);
-  $('#fAmount').value=e.amount; $('#fDate').value=e.date; $('#fNote').value=e.note||''; $('#fKg').value=e.kg||'';
+  $('#fAmount').value=formatAmountInput(e.amount); $('#fDate').value=e.date; $('#fNote').value=e.note||''; $('#fKg').value=e.kg||'';
 }
 function multiUpdate(){
   var n=$$('#multiList input:checked').length;
@@ -1265,7 +1304,7 @@ function bindEvents(){
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && $('#modal').classList.contains('open')) closeModal(); });
   $$('.type-btn').forEach(function(b){ b.addEventListener('click', function(){ setFormType(b.dataset.type,false); }); });
   $('#catGrid').addEventListener('click', function(e){ var c=e.target.closest('.cat-chip'); if(!c) return; form.category=c.dataset.cat; renderCatGrid(); });
-  $('.quick').addEventListener('click', function(e){ var b=e.target.closest('.qa'); if(b) $('#fAmount').value=b.dataset.amt; });
+  $('#amountQuick').addEventListener('click', function(e){ var b=e.target.closest('[data-amt]'); if(b) $('#fAmount').value=b.dataset.amt; });
   $('#btnSave').addEventListener('click', saveTransaction);
   $('#btnVoice').addEventListener('click', function(){ var b=$('#voiceBox'); b.hidden=!b.hidden; if(!b.hidden) $('#voiceText').focus(); });
   $('#btnMic').addEventListener('click', toggleMic);
@@ -1275,7 +1314,7 @@ function bindEvents(){
   $('#btnScanCam').addEventListener('click', function(){ $('#scanCam').click(); });
   $('#btnScanGal').addEventListener('click', function(){ $('#scanGal').click(); });
   ['#scanCam','#scanGal'].forEach(function(id){ $(id).addEventListener('change', function(e){ var f=e.target.files[0]; e.target.value=''; if(f) scanFile(f); }); });
-  $('#scanAlt').addEventListener('click', function(e){ var b=e.target.closest('[data-scanamt]'); if(b){ $('#fAmount').value=b.dataset.scanamt; } });
+  $('#scanAlt').addEventListener('click', function(e){ var b=e.target.closest('[data-scanamt]'); if(b){ $('#fAmount').value=formatAmountInput(b.dataset.scanamt); } });
   $('#btnDelete').addEventListener('click', deleteTransaction);
 
   document.addEventListener('click', function(e){
@@ -1361,5 +1400,8 @@ function init(){
 document.addEventListener('DOMContentLoaded', init);
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
+<script src="./monitor-config.js"></script>
+<script src="./monitor-core.js"></script>
+<script src="./monitor-artisan.js"></script>
 </body>
 </html>
