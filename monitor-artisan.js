@@ -6,7 +6,7 @@ let cloud=null, member=null, timer=null, busy=false, dirty=false, generation=0, 
 const status=t=>{$('#monitorStatus').textContent=t;$('#monitorHomeStatus').textContent=t;};
 const buttons=()=>{$('#monitorLogin').hidden=signed;$('#monitorLoginForm').hidden=signed;$('#monitorConnected').hidden=!signed;$('#monitorSync').disabled=busy;$('#monitorLogout').disabled=busy;$('#monitorConfigSave').disabled=signed||busy;};
 function stop(){
-  generation++;clearTimeout(timer);cloud?.logout();cloud=null;member=null;signed=false;lastPayload='';connectedAt='';dirty=false;
+  generation++;clearTimeout(timer);cloud?.logout();cloud=null;member=null;signed=false;busy=false;lastPayload='';connectedAt='';dirty=false;
   $('#monitorConsent').checked=false;buttons();status('Pemantauan belum terhubung. Data tetap di HP.');
 }
 function schedule(){
@@ -16,20 +16,25 @@ function schedule(){
 async function sync(){
   if(!signed||!cloud||!member)return;
   if(busy){dirty=true;return;}
-  const g=generation, c=cloud, m=member;
+  const g=generation, c=cloud;
   if(!navigator.onLine){dirty=true;status('Offline · rekap menunggu koneksi. Catatan tetap tersimpan.');return;}
-  if(m.start_date>M.date()){status('Tanggal mulai pemantauan belum tiba.');return;}
   busy=true;dirty=false;buttons();
   try{
+    // Periksa ulang nama/tanggal/peran agar edit dan penonaktifan diterapkan tanpa login ulang.
+    const m=await c.member();
+    if(g!==generation)return;
+    if(m.role!=='artisan')throw Object.assign(Error('Akun ini bukan pengrajin.'),{status:403});
+    member=m;$('#monitorAccount').textContent=m.name+' · '+m.code+' · mulai '+m.start_date;
+    if(m.start_date>M.date()){status('Tanggal mulai pemantauan belum tiba.');return;}
     const asOf=M.date(), rows=M.summary(window.state,m.start_date,asOf);
-    const payload=JSON.stringify({asOf,rows});
+    const payload=JSON.stringify({asOf,start:m.start_date,rows});
     if(lastPayload===payload){status('Terkirim · '+connectedAt);return;}
     status('Mengirim ringkasan…');
     const result=await c.push(asOf,rows);
     if(g!==generation)return;
     lastPayload=payload;connectedAt=new Date(result||Date.now()).toLocaleString('id-ID');
     status('Terkirim · '+connectedAt);
-  }catch(e){if(g===generation){dirty=true;status('Belum tersinkron · '+(e.status===401?'masuk ulang untuk melanjutkan.':'akan dicoba lagi saat aplikasi aktif.'));}}
+  }catch(e){if(g===generation){if(e.status===403||e.status===401){stop();status('Akses sinkronisasi tidak aktif atau sesi habis. Hubungi tim atau masuk ulang. Catatan tetap di HP.');}else{dirty=true;status('Belum tersinkron · akan dicoba lagi saat aplikasi aktif.');}}}
   finally{if(g===generation){busy=false;buttons();}}
 }
 function exportPacket(){

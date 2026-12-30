@@ -75,10 +75,20 @@
       const h={apikey:this.c.key,Accept:'application/json',...headers};
       if(token)h.Authorization='Bearer '+token;
       if(body!==undefined)h['Content-Type']='application/json';
-      const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),20000);
+      const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),path.startsWith('/functions/v1/')?45000:20000);
       let res;try{res=await fetch(this.c.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timeout);}
       let payload;try{payload=await res.json();}catch{payload=null;}
-      if(!res.ok){const e=Error(res.status===401?'Sesi atau login tidak valid.':res.status===403?'Akses tidak diizinkan.':'Server menolak permintaan ('+res.status+'). Periksa konfigurasi dan akun.');e.status=res.status;throw e;}
+      if(!res.ok){
+        let message=res.status===401?'Sesi atau login tidak valid.':res.status===403?'Akses tidak diizinkan.':'Server menolak permintaan ('+res.status+'). Periksa konfigurasi dan akun.';
+        if(path.startsWith('/functions/v1/')){
+          if(res.status===404 && !payload?.message)message='Edge Function Kelola Pengrajin belum dipasang.';
+          else if(typeof payload?.message==='string'&&payload.message.length<=250)message=payload.message;
+          if(res.status===404 && (payload?.code==='NOT_FOUND'||/function not found/i.test(message)))message='Edge Function Kelola Pengrajin belum dipasang di Supabase.';
+        }
+        if(path.startsWith('/auth/v1/token')&&payload?.error_code==='invalid_credentials')message='Email atau kata sandi tidak sesuai.';
+        if(path.startsWith('/auth/v1/token')&&payload?.error_code==='email_not_confirmed')message='Email akun belum dikonfirmasi di Supabase.';
+        const e=Error(message);e.status=res.status;throw e;
+      }
       return payload;
     }
     set(s){if(!s?.access_token||!s?.refresh_token||!s?.user?.id)throw Error('Sesi tidak valid.');this.session={access:s.access_token,refresh:s.refresh_token,id:s.user.id,expires:Date.now()+Number(s.expires_in||3600)*1000};}
@@ -88,11 +98,12 @@
       return this.refreshing;
     }
     async get(path){return this.req('/rest/v1/'+path,{token:await this.token()});}
-    async member(){const rows=await this.get('pintar_members?select=id,code,name,role,start_date&id=eq.'+encodeURIComponent(this.session.id));if(rows?.length!==1)throw Error('Akun belum terdaftar oleh tim.');return rows[0];}
+    async member(){const rows=await this.get('pintar_members?select=id,code,name,role,start_date&id=eq.'+encodeURIComponent(this.session.id));if(rows?.length!==1){const e=Error('Akun belum terdaftar atau telah dinonaktifkan oleh tim.');e.status=403;throw e;}return rows[0];}
     async all(path){
       const all=[];for(let offset=0;;offset+=200){const batch=await this.get(path+'&limit=200&offset='+offset);if(!Array.isArray(batch))throw Error('Respons tidak valid.');all.push(...batch);if(batch.length<200)return all;if(offset>=19800)throw Error('Data terlalu banyak. Hubungi pengelola.');}
     }
     async push(asOf,rows){return this.req('/rest/v1/rpc/pintar_sync',{method:'POST',body:{p_as_of:asOf,p_rows:rows},token:await this.token()});}
+    async manage(action,payload={}){return this.req('/functions/v1/pintar-manage-artisans',{method:'POST',body:{...payload,action},token:await this.token()});}
     async logout(){this.session=null;}
   }
   function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>{if(v==null)return '';let s=String(v);if(typeof v==='string'&&/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');}

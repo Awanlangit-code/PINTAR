@@ -8,7 +8,7 @@ const status=s=>$('#message').textContent=s;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const money=M.money, dash=v=>v==null?'—':money(v);
 function mode(){
-  const connected=!!member;$('#access').hidden=connected;$('#logout').hidden=!connected;$('#refresh').hidden=!connected;
+  const connected=!!member;window.PintarManage.setSession(connected?cloud:null,refresh);$('#access').hidden=connected;$('#logout').hidden=!connected;$('#refresh').hidden=!connected;
   $('#import').hidden=connected;$('#clear').hidden=connected;
   $('#modeTitle').textContent=connected?'Rekap online · '+member.name:'Rekap manual';
   $('#modeDesc').textContent=connected?'Ringkasan pengrajin yang terdaftar pada proyek ini.':'File yang diimpor hanya ditampilkan selama halaman ini terbuka.';
@@ -33,7 +33,7 @@ function render(){
   $('#body').replaceChildren();$('#empty').hidden=!!filtered.length;
   for(const x of filtered){
     const tr=el('tr'),name=el('td'),btn=el('button',x.name,'name-btn');btn.onclick=()=>{selected=x.id;renderDetail();$('#detail').scrollIntoView({behavior:'smooth',block:'start'});};
-    name.append(btn,el('small',x.code));tr.append(name);
+    name.append(btn,el('small',x.code+(x.active===false?' · Nonaktif':'')));tr.append(name);
     const compliance=el('td',x.recorded+' / '+x.known+' terpantau'),bar=el('div',undefined,'mini-bar'),fill=el('span');fill.style.width=(x.known?x.recorded/x.known*100:0)+'%';bar.append(fill);compliance.append(bar,el('small',x.unknown+' belum ada data'));tr.append(compliance);
     tr.append(el('td',x.known?money(x.sales):'—','green'),el('td',x.known?money(x.cost):'—','red'),el('td',x.known?money(x.sales-x.cost):'—'));
     tr.append(el('td',x.last?new Date(x.last).toLocaleString('id-ID'):'—'));const td=el('td');td.append(el('span',labels[x.status],'pill '+x.status));tr.append(td);$('#body').append(tr);
@@ -52,12 +52,13 @@ function renderDetail(){
 async function refresh(){
   if(!cloud||!member||busy)return;const g=generation,c=cloud;busy=true;$('#refresh').disabled=true;status('Memuat rekap dari database…');
   try{
-    const [members,snapshots]=await Promise.all([c.all('pintar_members?select=id,code,name,start_date,role&role=eq.artisan&order=id'),c.all('pintar_snapshots?select=member_id,start_date,as_of,rows,synced_at&order=member_id')]);
+    const membersQuery=c.all('pintar_members?select=id,code,name,start_date,active,role&role=eq.artisan&order=id').catch(e=>{if(e.status!==400)throw e;return c.all('pintar_members?select=id,code,name,start_date,role&role=eq.artisan&order=id');});
+    const [members,snapshots]=await Promise.all([membersQuery,c.all('pintar_snapshots?select=member_id,start_date,as_of,rows,synced_at&order=member_id')]);
     if(g!==generation)return;
     const map=new Map(snapshots.map(s=>[s.member_id,s]));
     remote=members.map(m=>{
       const s=map.get(m.id);
-      return {member:{id:m.id,code:m.code,name:m.name,start:m.start_date},snapshot:s?{start:s.start_date,asOf:s.as_of,exportedAt:s.synced_at,rows:M.validateRows(s.rows,s.start_date,s.as_of)}:null};
+      return {member:{id:m.id,code:m.code,name:m.name,start:m.start_date,active:m.active!==false},snapshot:s?{start:s.start_date,asOf:s.as_of,exportedAt:s.synced_at,rows:M.validateRows(s.rows,s.start_date,s.as_of)}:null};
     });render();status('Data diperbarui · '+new Date().toLocaleString('id-ID')+' · '+remote.length+' pengrajin terdaftar.');
   }catch(e){if(g===generation)status('Gagal memperbarui; rekap terakhir mungkin sudah tidak terkini. '+e.message);}
   finally{if(g===generation){busy=false;$('#refresh').disabled=false;}}

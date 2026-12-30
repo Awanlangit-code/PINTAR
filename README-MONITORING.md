@@ -1,4 +1,4 @@
-# PINTAR v1.3 – Pemantauan pengrajin
+# PINTAR – Pemantauan pengrajin
 
 Aplikasi GitHub Pages tetap berjalan seperti biasa (pencatatan lokal, kepatuhan 30 hari, streak tidak reset setelah 30 hari, input harga, OCR dan suara/teks). Dashboard tim ada di `monitor.html` atau **Lainnya → Buka dashboard tim**.
 
@@ -7,7 +7,11 @@ Aplikasi GitHub Pages tetap berjalan seperti biasa (pencatatan lokal, kepatuhan 
 2. **Lainnya → Pemantauan pengrajin → Unduh rekap untuk tim (JSON)**. Setujui pengiriman ringkasan dan bagikan berkas kepada tim melalui kanal privat (misalnya chat langsung, bukan repositori publik).
 3. Tim membuka dashboard → **Impor rekap JSON**, pilih beberapa berkas. Pilih periode 7, 14, atau 30 hari, atau tanggal sendiri. Klik nama untuk detail harian; unduh CSV. Impor terbarui dari HP yang sama mengganti versi lama, bukan menjumlahkannya. File impor hanya disimpan di memori halaman; setelah menutup halaman, impor ulang.
 
-## Aktifkan pemantauan otomatis antarperangkat
+## Kelola pengrajin dari dashboard (v1.4)
+
+Jika backend pemantauan v1.3 sudah berfungsi, gunakan [panduan Kelola Pengrajin](README-KELOLA-PENGRAJIN.md) untuk memasang migrasi dan Edge Function. Setelah itu tim dapat membuat akun dan mengubah status langsung melalui dashboard.
+
+## Aktifkan pemantauan otomatis antarperangkat (setup v1.3)
 GitHub Pages tidak menjalankan database. Gunakan satu proyek Supabase yang dikelola tim. Jangan memakai data penelitian sungguhan sebelum menguji hak akses.
 
 1. Buat proyek di [Supabase](https://supabase.com/dashboard). Di SQL Editor jalankan seluruh isi `monitoring.sql` sekali. SQL membuat tabel profil keanggotaan, snapshot ringkasan, RLS, dan satu fungsi untuk memperbarui snapshot. 

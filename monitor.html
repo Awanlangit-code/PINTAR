@@ -11,7 +11,7 @@
 <body>
 <header><div class="header-inner"><a class="brand" href="./index.html">PINTAR<span> / Pemantauan</span></a><a class="back" href="./index.html">← Aplikasi pengrajin</a></div></header>
 <main>
-  <section class="intro"><div><p class="eyebrow">Dashboard tim</p><h1>Pemantauan pengrajin</h1><p class="muted">Lihat kepatuhan pencatatan, penjualan, biaya, dan sisa kas.</p></div><button id="logout" class="secondary" hidden>Keluar akun</button></section>
+  <section class="intro"><div><p class="eyebrow">Dashboard tim</p><h1>Pemantauan pengrajin</h1><p class="muted">Lihat kepatuhan pencatatan, penjualan, biaya, dan sisa kas.</p></div><div class="actions"><button id="manageOpen" class="primary" hidden>Kelola pengrajin</button><button id="logout" class="secondary" hidden>Keluar akun</button></div></section>
   <section class="panel access" id="access">
     <div><h2>Masuk tim</h2><p class="muted">Gunakan akun pemantau yang telah didaftarkan di proyek PINTAR.</p>
       <form id="loginForm">
@@ -27,6 +27,42 @@
     </div>
   </section>
   <p id="message" class="notice" role="status" aria-live="polite">Belum terhubung. Impor rekap JSON untuk pemantauan manual.</p>
+  <section class="panel manage-panel" id="managePanel" hidden aria-labelledby="manageHeading">
+    <div class="section-heading"><div><h2 id="manageHeading">Kelola pengrajin</h2><p class="muted">Buat akun baru, ubah profil, atau hentikan akses sinkronisasi.</p></div><button id="manageClose" class="secondary">Tutup</button></div>
+    <p class="notice" id="manageMessage" role="status" aria-live="polite">Memuat daftar…</p>
+    <div class="manage-grid">
+      <div class="manage-box">
+        <h2>Tambah pengrajin</h2>
+        <p class="muted">Kode P-xxx dibuat otomatis. Akun baru langsung dapat digunakan untuk masuk PINTAR.</p>
+        <form id="manageCreate">
+          <label for="manageName">Nama pengrajin</label><input id="manageName" maxlength="80" required placeholder="Nama lengkap">
+          <label for="manageEmail">Email pengrajin</label><input id="manageEmail" type="email" maxlength="254" required autocomplete="off" placeholder="nama@email.com">
+          <label for="managePassword">Kata sandi awal (minimal 12 karakter)</label><input id="managePassword" type="password" minlength="12" maxlength="72" required autocomplete="new-password">
+          <div class="manage-actions"><button type="button" class="secondary" id="manageGenerate">Buat sandi acak</button><button type="button" class="secondary" id="manageShow">Tampilkan</button></div>
+          <p class="muted password-note">Berikan kata sandi kepada pengrajin secara privat. Kata sandi tidak ditampilkan lagi setelah dikirim.</p>
+          <label for="manageStart">Mulai pemantauan</label><input id="manageStart" type="date" min="2000-01-01" max="2100-12-31" required>
+          <label class="manage-consent"><input id="manageConsent" type="checkbox" required><span>Saya memastikan email ini benar dan pengrajin mengizinkan pembuatan akun.</span></label>
+          <button type="submit" class="primary" id="manageSubmit">Buat akun pengrajin</button>
+        </form>
+      </div>
+      <div class="manage-box">
+        <div class="section-heading"><h2>Daftar pengrajin</h2><button type="button" class="secondary" id="manageRefresh">Segarkan</button></div>
+        <label for="manageSearch">Cari nama / kode</label><input id="manageSearch" type="search" placeholder="Cari pengrajin">
+        <div id="manageList" class="manage-list"></div>
+        <p class="muted" id="manageEmpty">Belum ada pengrajin.</p>
+      </div>
+    </div>
+    <form class="manage-box manage-edit" id="manageEdit" hidden>
+      <div class="section-heading"><h2 id="manageEditTitle">Ubah pengrajin</h2><button class="secondary" type="button" id="manageCancelEdit">Batal</button></div>
+      <div class="manage-edit-grid">
+        <div><label for="manageEditName">Nama pengrajin</label><input id="manageEditName" maxlength="80" required></div>
+        <div><label for="manageEditStart">Mulai pemantauan</label><input id="manageEditStart" type="date" min="2000-01-01" max="2100-12-31" required></div>
+        <button class="primary" type="submit" id="manageSaveEdit">Simpan perubahan</button>
+      </div>
+      <p class="muted password-note">Mengubah tanggal mulai mengubah cakupan rekap. Transaksi lengkap tetap di HP pengrajin.</p>
+    </form>
+    <p class="muted manage-foot">Nonaktifkan hanya menghentikan akses akun pengrajin ke sinkronisasi. Data terakhir tetap tersedia untuk tim dan akun dapat diaktifkan kembali.</p>
+  </section>
   <div class="toolbar panel">
     <div><h2 id="modeTitle">Rekap manual</h2><p class="muted" id="modeDesc">File yang diimpor hanya ditampilkan selama halaman ini terbuka.</p></div>
     <div class="actions">
@@ -63,5 +99,5 @@
   </section>
   <footer>Hari yang belum tersinkron tidak dianggap sebagai hari terlewat. Rekap menunjukkan ringkasan terakhir yang diterima, bukan data real-time ketika HP pengrajin offline.</footer>
 </main>
-<script src="./monitor-config.js"></script><script src="./monitor-core.js"></script><script src="./monitor-dashboard.js"></script>
+<script src="./monitor-config.js"></script><script src="./monitor-core.js"></script><script src="./monitor-manager.js"></script><script src="./monitor-dashboard.js"></script>
 </body></html>

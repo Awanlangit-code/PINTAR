@@ -1,0 +1,3 @@
+# Konfigurasi ketika deploy menggunakan Supabase CLI.
+[functions.pintar-manage-artisans]
+verify_jwt = true
