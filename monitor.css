@@ -41,3 +41,11 @@ footer{padding:10px 0 20px;color:var(--muted);font-size:12px}[hidden]{display:no
 .manage-edit{margin-top:12px}.manage-edit-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.manage-foot{margin-top:13px}
 .manage-inactive{background:#f4f1ed;color:#745023}.manage-panel .notice[data-error="true"]{background:#fff1dd;color:#7b4515;border-color:#ead3a5}
 @media(max-width:760px){.manage-grid,.manage-edit-grid{grid-template-columns:1fr}.manage-box{padding:12px}.manage-list{max-height:none}.manage-member-actions button{min-height:42px}.manage-panel .section-heading{align-items:flex-start}.intro{flex-wrap:wrap}}
+
+/* Pratinjau dan berbagi rekap WhatsApp */
+.share-panel{scroll-margin-top:14px}
+.share-panel textarea{display:block;width:100%;resize:vertical;min-height:180px;border:1px solid var(--border);border-radius:9px;padding:12px;background:#f9fbfa;color:var(--ink);font:inherit;font-size:14px;line-height:1.5}
+.share-panel .muted{margin-top:8px}
+.share-actions{margin-top:12px}
+.share-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;min-height:40px;padding:9px 13px;font-size:13px;font-weight:700}
+@media(max-width:540px){.share-actions>*{flex:1;text-align:center}.share-actions .share-link{min-height:44px}}

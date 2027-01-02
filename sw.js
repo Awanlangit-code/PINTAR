@@ -1,5 +1,5 @@
 /* Naikkan angka versi setiap kali mengubah file aplikasi */
-const CACHE = 'pintar-v8';
+const CACHE = 'pintar-v9';
 const FILES = ['./', './index.html', './monitor.html', './monitor.css', './monitor-config.js', './monitor-core.js', './monitor-dashboard.js', './monitor-manager.js', './monitor-artisan.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './ocr/tesseract.min.js', './ocr/worker.min.js'];
 
 self.addEventListener('install', e => {

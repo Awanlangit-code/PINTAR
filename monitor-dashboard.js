@@ -21,7 +21,8 @@ function range(){
 function preset(){const n=Number($('#period').value);if(n){$('#to').value=M.date();$('#from').value=M.shift(M.date(),1-n);render();}}
 function dataset(){return member?remote:[...manual.values()].map(p=>({member:{id:p.id,code:p.id.slice(0,12),name:p.name,start:p.start},snapshot:p}));}
 function render(){
-  let a,b;try{[a,b]=range();}catch(e){status(e.message);$('#export').disabled=true;return;}
+  closeShare();
+  let a,b;try{[a,b]=range();}catch(e){status(e.message);$('#export').disabled=true;$('#shareWA').disabled=true;filtered=[];return;}
   const q=$('#search').value.trim().toLowerCase(),filter=$('#syncStatus').value;
   filtered=dataset().map(x=>M.summarize(x.member,x.snapshot,a,b)).filter(x=>(!q||(x.name+' '+x.code).toLowerCase().includes(q))&&(!filter||x.status===filter)).sort((x,y)=>x.name.localeCompare(y.name,'id'));
   const total=key=>filtered.reduce((v,x)=>v+x[key],0),recorded=total('recorded'),known=total('known'),expected=total('expected');
@@ -29,7 +30,7 @@ function render(){
   $('#rate').textContent=known?(recorded/known*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
   $('#complianceHint').textContent=recorded+' dari '+known+' hari terpantau · '+(expected-known)+' belum ada data';
   $('#sales').textContent=known?money(total('sales')):'—';$('#cost').textContent=known?money(total('cost')):'—';$('#net').textContent=known?money(total('sales')-total('cost')):'—';
-  $('#resultCount').textContent=filtered.length+' hasil';$('#export').disabled=!filtered.length;
+  $('#resultCount').textContent=filtered.length+' hasil';$('#export').disabled=!filtered.length;$('#shareWA').disabled=!filtered.length;
   $('#body').replaceChildren();$('#empty').hidden=!!filtered.length;
   for(const x of filtered){
     const tr=el('tr'),name=el('td'),btn=el('button',x.name,'name-btn');btn.onclick=()=>{selected=x.id;renderDetail();$('#detail').scrollIntoView({behavior:'smooth',block:'start'});};
@@ -39,6 +40,18 @@ function render(){
     tr.append(el('td',x.last?new Date(x.last).toLocaleString('id-ID'):'—'));const td=el('td');td.append(el('span',labels[x.status],'pill '+x.status));tr.append(td);$('#body').append(tr);
   }
   renderDetail();
+}
+function closeShare(){
+  $('#sharePanel').hidden=true;$('#shareWA').setAttribute('aria-expanded','false');
+  $('#shareDetailOption').checked=false;$('#sharePreview').value='';
+  $('#shareLink').removeAttribute('href');$('#shareLink').hidden=true;$('#shareHint').textContent='';
+}
+function updateShare(){
+  const [a,b]=range(),message=M.shareReport(filtered,a,b,{detail:$('#shareDetailOption').checked,online:!!member});
+  $('#sharePreview').value=message;
+  const href=M.whatsappUrl(message),link=$('#shareLink');
+  if(href){link.href=href;link.hidden=false;$('#shareHint').textContent='Pilih kontak atau grup di WhatsApp, lalu tekan Kirim.';}
+  else{link.removeAttribute('href');link.hidden=true;$('#shareHint').textContent='Pesan terlalu panjang untuk tautan WhatsApp. Salin pesan utuh, lalu tempel di WhatsApp, atau persempit filter.';}
 }
 function renderDetail(){
   const x=filtered.find(r=>r.id===selected);$('#detail').hidden=!x;if(!x)return;
@@ -88,6 +101,25 @@ $('#export').onclick=()=>{
   const [a,b]=range(),rows=[['id','nama','mulai','akhir','hari_tercatat','hari_terpantau','hari_belum_ada_data','hari_diharapkan','penjualan_rp','biaya_rp','sisa_rp','kedelai_kg','sinkronisasi_terakhir','status']];
   for(const x of filtered)rows.push([x.code,x.name,a,b,x.recorded,x.known,x.unknown,x.expected,x.known?x.sales:null,x.known?x.cost:null,x.known?x.sales-x.cost:null,x.known?x.kg:null,x.last,labels[x.status]]);
   M.download('pintar-rekap-tim-'+a+'_'+b+'.csv','text/csv;charset=utf-8',M.csv(rows));
+};
+$('#shareWA').onclick=()=>{
+  if(!filtered.length)return;
+  if(!$('#sharePanel').hidden){closeShare();return;}
+  try{updateShare();$('#sharePanel').hidden=false;$('#shareWA').setAttribute('aria-expanded','true');$('#shareTitle').focus();$('#sharePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  catch(e){closeShare();status(e.message);}
+};
+$('#shareClose').onclick=()=>{closeShare();$('#shareWA').focus();};
+$('#shareDetailOption').onchange=()=>{try{updateShare();}catch(e){closeShare();status(e.message);}};
+$('#shareCopy').onclick=async()=>{
+  const box=$('#sharePreview'),message=box.value;if(!message)return;
+  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(message);
+    if(!$('#sharePanel').hidden&&box.value===message)$('#shareHint').textContent='Pesan disalin. Tempel di chat WhatsApp.';
+  }catch{
+    if($('#sharePanel').hidden||box.value!==message)return;
+    box.focus();box.select();box.setSelectionRange(0,message.length);
+    let copied=false;try{copied=document.execCommand('copy');}catch{}
+    $('#shareHint').textContent=copied?'Pesan disalin. Tempel di chat WhatsApp.':'Teks telah dipilih. Gunakan Salin pada perangkat, lalu tempel di WhatsApp.';
+  }
 };
 $('#period').onchange=preset;for(const id of ['from','to'])$('#'+id).onchange=()=>{$('#period').value='custom';render();};$('#search').oninput=render;$('#syncStatus').onchange=render;
 $('#closeDetail').onclick=()=>{selected='';renderDetail();};

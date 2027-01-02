@@ -70,6 +70,7 @@
       <button id="import" class="secondary">Impor rekap JSON</button><input id="files" type="file" accept=".json,application/json" multiple hidden>
       <button id="clear" class="secondary">Bersihkan impor</button>
       <button id="export" class="primary" disabled>Ekspor CSV</button>
+      <button id="shareWA" type="button" class="primary" aria-controls="sharePanel" aria-expanded="false" disabled>Bagikan ke WhatsApp</button>
     </div>
   </div>
   <section class="filters panel" aria-label="Filter rekap">
@@ -78,6 +79,15 @@
     <div><label for="to">Sampai</label><input id="to" type="date" required></div>
     <div><label for="search">Cari nama / ID</label><input id="search" type="search" placeholder="Cari pengrajin"></div>
     <div><label for="syncStatus">Status sinkronisasi</label><select id="syncStatus"><option value="">Semua status</option><option value="current">Terkirim hari ini</option><option value="pending">Belum terkirim hari ini</option><option value="never">Belum pernah terkirim</option></select></div>
+  </section>
+  <section class="panel share-panel" id="sharePanel" aria-labelledby="shareTitle" hidden>
+    <div class="section-heading"><h2 id="shareTitle" tabindex="-1">Bagikan hasil pemantauan</h2><button id="shareClose" type="button" class="secondary">Tutup</button></div>
+    <p class="muted">Pesan mengikuti filter dan periode saat ini. Bagikan hanya kepada tim atau penerima yang berwenang.</p>
+    <label class="manage-consent"><input type="checkbox" id="shareDetailOption"><span>Sertakan nama, kode, dan rekap setiap pengrajin</span></label>
+    <label for="sharePreview">Pratinjau pesan WhatsApp</label>
+    <textarea id="sharePreview" readonly rows="11" spellcheck="false"></textarea>
+    <p id="shareHint" class="muted" aria-live="polite"></p>
+    <div class="actions share-actions"><button id="shareCopy" type="button" class="secondary">Salin pesan</button><a id="shareLink" class="primary share-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Buka WhatsApp</a></div>
   </section>
   <section class="stats" aria-label="Ringkasan periode">
     <article class="panel"><small>Pengrajin</small><strong id="total">0</strong><span id="totalHint">Pada hasil filter</span></article>

@@ -7,6 +7,13 @@ Aplikasi GitHub Pages tetap berjalan seperti biasa (pencatatan lokal, kepatuhan 
 2. **Lainnya → Pemantauan pengrajin → Unduh rekap untuk tim (JSON)**. Setujui pengiriman ringkasan dan bagikan berkas kepada tim melalui kanal privat (misalnya chat langsung, bukan repositori publik).
 3. Tim membuka dashboard → **Impor rekap JSON**, pilih beberapa berkas. Pilih periode 7, 14, atau 30 hari, atau tanggal sendiri. Klik nama untuk detail harian; unduh CSV. Impor terbarui dari HP yang sama mengganti versi lama, bukan menjumlahkannya. File impor hanya disimpan di memori halaman; setelah menutup halaman, impor ulang.
 
+## Bagikan hasil pemantauan ke WhatsApp (v1.5)
+1. Masuk ke dashboard tim dan segarkan data, atau impor rekap manual.
+2. Pilih periode dan filter pengrajin/status sesuai laporan, lalu tekan **Bagikan ke WhatsApp**.
+3. Periksa pratinjau. Default berupa total ringkasan; centang opsi rincian jika penerima berwenang melihat nama, kode dan rekap setiap pengrajin.
+4. Tekan **Buka WhatsApp**, pilih chat/grup yang tepat, periksa kembali, lalu kirim sendiri. Jika pesan terlalu panjang untuk tautan, gunakan **Salin pesan** dan tempel di WA. Tidak ada pengiriman otomatis.
+5. Hari yang belum tersinkron ditandai belum ada data, bukan dianggap tidak patuh. Tidak ada password, email akun, foto, atau transaksi mentah dalam pesan. Berbagi laporan tidak mengubah database.
+
 ## Kelola pengrajin dari dashboard (v1.4)
 
 Jika backend pemantauan v1.3 sudah berfungsi, gunakan [panduan Kelola Pengrajin](README-KELOLA-PENGRAJIN.md) untuk memasang migrasi dan Edge Function. Setelah itu tim dapat membuat akun dan mengubah status langsung melalui dashboard.
@@ -43,5 +50,6 @@ Dari root repositori, gunakan Node.js 18 atau lebih baru:
 ```sh
 node tests/regression.test.cjs
 node tests/monitor-core.test.cjs
+node tests/whatsapp-share.test.cjs
 ```
 Pengujian otomatis mencakup alur input/streak, ringkasan, koreksi, status belum terpantau, serta simulasi API. Uji integrasi pada Supabase nyata tetap diperlukan.

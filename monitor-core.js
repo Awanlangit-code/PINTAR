@@ -109,5 +109,35 @@
   function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>{if(v==null)return '';let s=String(v);if(typeof v==='string'&&/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');}
   function download(name,mime,content){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   function money(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
-  root.PintarMonitor={date,validDate,shift,days,summary,validateRows,validatePacket,summarize,read,write,config,saveConfig,Cloud,csv,download,money};
+  // Bagikan hanya ringkasan yang sedang dilihat tim, bukan data transaksi mentah.
+  function shareReport(rows,start,end,{detail=false,online=false}={}){
+    if(!Array.isArray(rows)||!rows.length||!validDate(start)||!validDate(end)||start>end)throw Error('Tidak ada hasil pemantauan yang dapat dibagikan.');
+    const sum=k=>rows.reduce((n,r)=>n+r[k],0);
+    const known=sum('known'),recorded=sum('recorded'),unknown=sum('unknown'),sales=sum('sales'),cost=sum('cost');
+    const fmt=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+    const val=(n,k)=>k?money(n):'Belum ada data';
+    // Prevent profile names from introducing additional lines or WhatsApp formatting.
+    const single=s=>String(s??'').replace(/[\x00-\x1f\x7f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g,' ').replace(/[*_`~]/g,'').replace(/\s+/g,' ').trim();
+    const percent=known?(recorded/known*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'Belum ada data';
+    const lines=['*PINTAR — HASIL PEMANTAUAN*','Periode: '+fmt(start)+' – '+fmt(end),'Sumber: '+(online?'Rekap online':'Impor rekap manual'),'','*Ringkasan*',
+      'Jumlah pengrajin: '+rows.length,'Kepatuhan terpantau: '+percent,'Hari tercatat: '+recorded+' dari '+known+' hari terpantau','Hari belum ada data: '+unknown,
+      'Penjualan: '+val(sales,known),'Biaya: '+val(cost,known),'Sisa kas: '+val(sales-cost,known)];
+    if(detail){
+      lines.push('','*Rekap per pengrajin*');
+      const status={current:'Terkirim hari ini',pending:'Belum terkirim hari ini',never:'Belum pernah terkirim'};
+      rows.forEach((r,i)=>{
+        lines.push((i+1)+'. '+single(r.name)+' ('+single(r.code)+')'+(r.active===false?' · Nonaktif':''),'   Hari tercatat: '+r.recorded+'/'+r.known+' terpantau; '+r.unknown+' belum ada data',
+          '   Penjualan: '+val(r.sales,r.known),'   Biaya: '+val(r.cost,r.known),'   Sisa kas: '+val(r.sales-r.cost,r.known),'   Sinkronisasi: '+(status[r.status]||'—'));
+      });
+    }
+    lines.push('','Catatan: berdasarkan ringkasan terakhir yang diterima; hari belum tersinkron tidak dianggap terlewat. Bagikan hanya kepada penerima yang berwenang.');
+    return lines.join('\n');
+  }
+  function whatsappUrl(message){
+    const u=new URL('https://wa.me/');u.searchParams.set('text',message);
+    const href=u.href.replace(/\+/g,'%20');
+    // Conservative link size for browsers and app handlers. Longer reports can be copied in full.
+    return href.length<=2000?href:null;
+  }
+  root.PintarMonitor={date,validDate,shift,days,summary,validateRows,validatePacket,summarize,read,write,config,saveConfig,Cloud,csv,download,money,shareReport,whatsappUrl};
 })(typeof window==='undefined'?globalThis:window);
